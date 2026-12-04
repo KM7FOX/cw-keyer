@@ -1,10 +1,10 @@
-from km7fox_cw.encoder.straight_key import StraightKeyer
+from km7fox_cw.encoder.cw_keyer import CWKeyer
 
 
 def main():
     print('Started...')
 
-    sk = StraightKeyer()
+    sk = CWKeyer(paddle=True)
     decoder = sk.run()
     tone_on = True
     on_air = False
