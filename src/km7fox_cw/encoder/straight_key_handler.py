@@ -16,7 +16,7 @@ class StraightKeyHandler:
         self.debug = debug
         
         self.event_queue = EventQueue(self.timing, self.decoder_queue, debug=self.debug)
-        self.key = Button(assignments['straight_key'], pull_up=True, bounce_time=0.05)
+        self.key = Button(assignments['tip_key'], pull_up=True, bounce_time=0.05)
         
         self.timeout_seconds = 2.0
         self.timer = None

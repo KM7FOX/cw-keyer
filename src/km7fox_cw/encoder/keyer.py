@@ -8,7 +8,7 @@ class Keyer:
     tone_on = True
     led_on = True
     on_air = False
-    tone = 550
+    tone = 438
     
     buzzer = TonalBuzzer(assignments['buzzer'])
     led = LED(assignments['led'])
