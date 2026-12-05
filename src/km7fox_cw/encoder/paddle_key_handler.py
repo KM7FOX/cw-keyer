@@ -15,32 +15,25 @@ class PaddleKeyHandler:
         self.timing = timing
         self.decoder_queue = decoder_queue
         self.debug = debug
+        self.set_speed()
 
-        self.event_queue = EventQueue(
-            timing, decoder_queue, debug=debug
-        )
-
-        self.tip = Button(
-            assignments['tip_key'],
-            pull_up=True,
-            bounce_time=0.05
-        )
-        self.ring = Button(
-            assignments['ring_key'],
-            pull_up=True,
-            bounce_time=0.05
-        )
+        self.event_queue = EventQueue(timing, decoder_queue, debug=debug)
+        self.tip = Button(assignments['tip_key'], pull_up=True, bounce_time=0.05)
+        self.ring = Button(assignments['ring_key'], pull_up=True, bounce_time=0.05        )
 
         self.stop_event = Event()
         self.key_thread = None
+        
+        
+    def set_speed(self, wpm: int=13):
+        self.time_unit = 60 / (wpm * 50)
         
 
     def key_down(self, length):
         self.stop_event.set()
         self.stop_event = Event()
 
-        self.key_thread = Thread(
-            target=self._run_generator,
+        self.key_thread = Thread(target=self._run_generator,                     
             args=(length, self.stop_event),
             daemon=True
         )
@@ -55,9 +48,7 @@ class PaddleKeyHandler:
         keyed = False
 
         try:
-            for state in self._generate_events(
-                0.09, length, stop_event
-            ):
+            for state in self._generate_events(length, stop_event):
                 if state != keyed:
                     keyed = state
 
@@ -73,13 +64,13 @@ class PaddleKeyHandler:
                 self.event_queue.enqueue_event('UP')
                 
 
-    def _generate_events(self, time_unit, length, stop_event):
+    def _generate_events(self, length, stop_event):
         while not stop_event.is_set():
             yield True
-            sleep(time_unit * length)
+            sleep(self.time_unit * length)
 
             yield False
-            sleep(time_unit)
+            sleep(self.time_unit)
             
             
     def run(self):

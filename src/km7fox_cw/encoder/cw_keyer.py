@@ -12,12 +12,17 @@ class CWKeyer:
     def __init__(self, paddle=False):
         self.decoder_queue = Queue()
         self.timing = TimingModel()
+        self.paddle = paddle
         
         if paddle:
             self.key_handler = PaddleKeyHandler(self.timing, self.decoder_queue, debug=False)
         else:
             self.key_handler = StraightKeyHandler(self.timing, self.decoder_queue, debug=False)
         self.key_daemon = Thread(target=self.key_handler.run, daemon=True)
+        
+    def set_speed(self, wpm):
+        if self.paddle:
+            self.key_handler.set_speed = wpm
         
     def run(self):
         self.key_daemon.start()
