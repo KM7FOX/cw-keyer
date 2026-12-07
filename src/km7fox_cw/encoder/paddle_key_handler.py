@@ -17,8 +17,8 @@ class PaddleKeyHandler:
         self.time_unit = 60 / (wpm * 50)
 
         self.event_queue = EventQueue(timing, self.decoder_queue, dynamic=False)
-        self.tip = Button(assignments['tip_key'], pull_up=True, bounce_time=0.05)
-        self.ring = Button(assignments['ring_key'], pull_up=True, bounce_time=0.05        )
+        self.tip = Button(assignments['tip_key'], pull_up=True, bounce_time=0.02)
+        self.ring = Button(assignments['ring_key'], pull_up=True, bounce_time=0.02)
 
         self.stop_event = Event()
         self.key_thread = None
@@ -65,7 +65,9 @@ class PaddleKeyHandler:
             sleep(self.time_unit * length)
 
             yield False
-            sleep(self.time_unit)
+
+            if stop_event.wait(self.time_unit):
+                break
             
             
     def run(self):
