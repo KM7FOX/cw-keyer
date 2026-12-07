@@ -4,7 +4,8 @@ from km7fox_cw.encoder.cw_keyer import CWKeyer
 def main():
     print('Started...')
 
-    sk = CWKeyer(paddle=True, wpm=15)
+    sk = CWKeyer()
+    sk.set_mode('paddle', wpm=15)
     decoder = sk.run()
     tone_on = True
     on_air = False

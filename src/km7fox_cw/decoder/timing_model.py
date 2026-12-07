@@ -1,16 +1,20 @@
 class TimingModel:
-    def __init__(self, wpm: int=0):
+    def __init__(self, wpm: int):
         if wpm:
             dit = 1.2 / wpm * 1000
             self.dit_ms = round(dit)
             self.dah_ms = round(3 * dit)
-            print(f'dit = {self.dit_ms}ms Dah = {self.dah_ms}ms')
             self.ready = True
         else:
             self.dit_ms = None
             self.dah_ms = None
             self.ready = False
         self.wpm = wpm
+        
+    def set_speed(self, wpm: int) -> None:
+        dit = 1.2 / wpm * 1000
+        self.dit_ms = round(dit)
+        self.dah_ms = round(3 * dit)
 
     def try_bootstrap(self, down_durations: list[int]) -> bool:
         for i, d1 in enumerate(down_durations):

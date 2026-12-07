@@ -23,6 +23,10 @@ class PaddleKeyHandler:
         self.stop_event = Event()
         self.key_thread = None
         
+        
+    def set_speed(self, wpm: int) -> None:
+        self.time_unit = 60 / (wpm * 50)
+        
 
     def key_down(self, length):
         self.stop_event.set()
@@ -78,3 +82,14 @@ class PaddleKeyHandler:
         self.ring.when_deactivated = self.key_up
 
         pause()
+        
+    def stop(self):
+        self.stop_event.set()
+        if self.key_thread and self.key_thread.is_alive():
+            self.key_thread.join(timeout=0.1)
+            
+    def set_settings(self, tone_on: bool=True, led_on: bool=True, on_air: bool=False):
+        Keyer.set_settings(tone_on=tone_on, led_on=led_on, on_air=on_air)   
+        
+            
+        
