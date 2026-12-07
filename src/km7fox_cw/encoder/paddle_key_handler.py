@@ -11,22 +11,17 @@ from km7fox_cw.encoder.gpio_assignments import assignments
 
 
 class PaddleKeyHandler:
-    def __init__(self, timing: TimingModel, decoder_queue: Queue, debug: bool=False):
+    def __init__(self, timing: TimingModel, decoder_queue: Queue, wpm: int=13):
         self.timing = timing
         self.decoder_queue = decoder_queue
-        self.debug = debug
-        self.set_speed()
+        self.time_unit = 60 / (wpm * 50)
 
-        self.event_queue = EventQueue(timing, decoder_queue, debug=debug)
+        self.event_queue = EventQueue(timing, self.decoder_queue, dynamic=False)
         self.tip = Button(assignments['tip_key'], pull_up=True, bounce_time=0.05)
         self.ring = Button(assignments['ring_key'], pull_up=True, bounce_time=0.05        )
 
         self.stop_event = Event()
         self.key_thread = None
-        
-        
-    def set_speed(self, wpm: int=13):
-        self.time_unit = 60 / (wpm * 50)
         
 
     def key_down(self, length):

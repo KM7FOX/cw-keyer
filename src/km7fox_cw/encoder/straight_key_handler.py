@@ -10,12 +10,11 @@ from km7fox_cw.encoder.gpio_assignments import assignments
 
 
 class StraightKeyHandler:
-    def __init__(self, timing: TimingModel, decoder_queue: Queue, debug: bool=False):
+    def __init__(self, timing: TimingModel, decoder_queue: Queue):
         self.timing = timing
         self.decoder_queue = decoder_queue
-        self.debug = debug
         
-        self.event_queue = EventQueue(self.timing, self.decoder_queue, debug=self.debug)
+        self.event_queue = EventQueue(self.timing, self.decoder_queue)
         self.key = Button(assignments['tip_key'], pull_up=True, bounce_time=0.05)
         
         self.timeout_seconds = 2.0

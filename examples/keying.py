@@ -4,7 +4,7 @@ from km7fox_cw.encoder.cw_keyer import CWKeyer
 def main():
     print('Started...')
 
-    sk = CWKeyer(paddle=True)
+    sk = CWKeyer(paddle=True, wpm=15)
     decoder = sk.run()
     tone_on = True
     on_air = False
@@ -20,6 +20,7 @@ def main():
             
             if text == 'X ':
                 print('Exiting')
+                print(f'Speed was {sk.get_speed()} WPM')
                 break
             elif text == 'T ':
                 tone_on = not tone_on

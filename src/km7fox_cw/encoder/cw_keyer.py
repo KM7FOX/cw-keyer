@@ -9,24 +9,24 @@ from km7fox_cw.decoder.decode import Decoder
 
 
 class CWKeyer:
-    def __init__(self, paddle=False):
+    def __init__(self, paddle: bool=False, wpm: int=13):
         self.decoder_queue = Queue()
-        self.timing = TimingModel()
         self.paddle = paddle
-        
+                
         if paddle:
-            self.key_handler = PaddleKeyHandler(self.timing, self.decoder_queue, debug=False)
+            self.timing = TimingModel(wpm=wpm)
+            self.key_handler = PaddleKeyHandler(self.timing, self.decoder_queue, wpm)
         else:
-            self.key_handler = StraightKeyHandler(self.timing, self.decoder_queue, debug=False)
+            self.timing = TimingModel()
+            self.key_handler = StraightKeyHandler(self.timing, self.decoder_queue)
         self.key_daemon = Thread(target=self.key_handler.run, daemon=True)
-        
-    def set_speed(self, wpm):
-        if self.paddle:
-            self.key_handler.set_speed = wpm
+            
+    def get_speed(self):
+        return int(self.timing.wpm)
         
     def run(self):
         self.key_daemon.start()
-        decoder = Decoder(self.decoder_queue, self.timing).decode_stream()
+        decoder = Decoder(self.decoder_queue, self.timing, self.paddle).decode_stream()
         for text in decoder:
             yield text
             

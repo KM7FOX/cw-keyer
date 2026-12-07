@@ -6,12 +6,13 @@ from km7fox_cw.morse import MORSE_CODE
 
 ELEMENT_THRESHOLD_SCALAR = 2.0
 WORD_GAP_THRESHOLD_SCALAR = 5.0
-EOM_SCALAR = 7.5
+EOM_SCALAR = 10
 
 class Decoder:
-    def __init__(self, decoder_queue: Queue, timing: TimingModel):
+    def __init__(self, decoder_queue: Queue, timing: TimingModel, paddle: bool=False):
         self.decoder_queue = decoder_queue
         self.timing = timing
+        self.paddle = paddle
         
     def decode_stream(self):
         event_buffer = []
@@ -45,15 +46,28 @@ class Decoder:
         return MORSE_CODE.get(code, "*")
                     
     def _classify_event(self, event, timing) -> str:
-        if event.state == "DOWN":
-            return "-" if event.duration_ms > ELEMENT_THRESHOLD_SCALAR * timing.dit_ms else "."
+        if not self.paddle:
+            if event.state == "DOWN":
+                return "-" if event.duration_ms > ELEMENT_THRESHOLD_SCALAR * timing.dit_ms else "."
 
-        if event.duration_ms > WORD_GAP_THRESHOLD_SCALAR * timing.dit_ms:
-            return "<EOW>"
-        elif event.duration_ms > ELEMENT_THRESHOLD_SCALAR * timing.dit_ms:
-            return "<EOC>"
+            if event.duration_ms > WORD_GAP_THRESHOLD_SCALAR * timing.dit_ms:
+                return "<EOW>"
+            elif event.duration_ms > ELEMENT_THRESHOLD_SCALAR * timing.dit_ms:
+                return "<EOC>"
+            else:
+                return ""
         else:
-            return ""
-        
+            if event.state == "DOWN":
+                return "-" if event.duration_ms == timing.dah_ms else "."
+            
+            if event.duration_ms >= 7 * timing.dit_ms:
+                return "<EOW>"
+            elif event.duration_ms >= 3 * timing.dit_ms:
+                return "<EOC>"
+            
+            else:
+                return ""
+            
+
     
 

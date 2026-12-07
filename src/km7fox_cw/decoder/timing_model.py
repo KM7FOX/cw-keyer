@@ -1,8 +1,16 @@
 class TimingModel:
-    def __init__(self):
-        self.dit_ms = None
-        self.dah_ms = None
-        self.ready = False
+    def __init__(self, wpm: int=0):
+        if wpm:
+            dit = 1.2 / wpm * 1000
+            self.dit_ms = round(dit)
+            self.dah_ms = round(3 * dit)
+            print(f'dit = {self.dit_ms}ms Dah = {self.dah_ms}ms')
+            self.ready = True
+        else:
+            self.dit_ms = None
+            self.dah_ms = None
+            self.ready = False
+        self.wpm = wpm
 
     def try_bootstrap(self, down_durations: list[int]) -> bool:
         for i, d1 in enumerate(down_durations):
@@ -18,6 +26,7 @@ class TimingModel:
                 if 2.5 <= ratio <= 3.5:
                     self.dit_ms = short
                     self.dah_ms = long
+                    self.wpm = 1.2 / (self.dit_ms / 1000)
                     self.ready = True
                     self.refine_centers(down_durations)
                     return True
@@ -53,5 +62,6 @@ class TimingModel:
         # accept update
         self.dit_ms = new_dit
         self.dah_ms = new_dah
+        self.wpm = 1.2 / (self.dit_ms / 1000)
         return True
         
