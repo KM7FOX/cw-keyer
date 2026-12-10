@@ -1,5 +1,5 @@
 class TimingModel:
-    def __init__(self, wpm: int):
+    def __init__(self, wpm: int=0):
         if wpm:
             dit = 1.2 / wpm * 1000
             self.dit_ms = round(dit)

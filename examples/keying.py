@@ -5,7 +5,7 @@ def main():
     print('Started...')
 
     sk = CWKeyer()
-    sk.set_mode('paddle', wpm=15)
+    sk.set_mode('paddle', wpm=25)
     decoder = sk.run()
     tone_on = True
     on_air = False

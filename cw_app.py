@@ -1,4 +1,4 @@
-from flask import Flask, Response, stream_with_context, request
+from flask import Flask, Response, stream_with_context, request, render_template
 from km7fox_cw.encoder.cw_keyer import CWKeyer
 from km7fox_cw.encoder.cw_transmitter import CWTransmitter
 
@@ -10,7 +10,7 @@ cwt = CWTransmitter()
 
 @app.get("/")
 def index():
-	return "Hello, Flask!"
+	return render_template("index.html")
 
 @app.route('/stream')
 def stream():
@@ -32,6 +32,11 @@ def stream():
 def set_mode(mode):
     sk.set_mode(mode)
     return {"status": "success", "message": f"Mode set to {mode}"}, 200
+
+@app.route('/get_mode')
+def get_mode():
+    mode = sk.get_mode()
+    return {"status": "success", "mode": mode}, 200
 
 @app.route('/set_settings', methods=['POST'])
 def set_settings():

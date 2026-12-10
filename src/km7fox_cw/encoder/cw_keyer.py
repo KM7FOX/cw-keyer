@@ -30,6 +30,9 @@ class CWKeyer:
             self.key_handler = StraightKeyHandler(self.timing, self.decoder_queue)
         self.key_daemon = Thread(target=self.key_handler.run, daemon=True)
         
+    def get_mode(self) -> str:
+        return 'paddle' if self.paddle else 'straight'
+        
     def set_speed(self, wpm: int):
         if self.paddle:
             self.timing.set_speed(wpm)

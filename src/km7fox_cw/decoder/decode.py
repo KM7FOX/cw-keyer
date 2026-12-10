@@ -22,7 +22,7 @@ class Decoder:
                 continue
             
             try:
-                event = self.decoder_queue.get(timeout=EOM_SCALAR * self.timing.dit_ms / 1000)
+                event = self.decoder_queue.get(timeout=1)
             except Empty:
                 token = "<EOM>"
             else:
