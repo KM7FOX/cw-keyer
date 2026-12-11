@@ -3,9 +3,9 @@ from km7fox_cw.encoder.cw_keyer import CWKeyer
 from km7fox_cw.encoder.cw_transmitter import CWTransmitter
 
 app = Flask(__name__)
-sk = CWKeyer()
-decoder = sk.run()
-cwt = CWTransmitter()
+sk = None
+cwt = None
+decoder = None
 
 
 @app.get("/")
@@ -18,7 +18,6 @@ def stream():
     def generate():
         for text in decoder:
             yield f"data: {text}\n\n"
-        print("Stream generator shutting down")
 
     return Response(
         generate(),
@@ -31,6 +30,12 @@ def stream():
     
 @app.route('/set_mode/<string:mode>')
 def set_mode(mode):
+    global sk, cwt, decoder
+    
+    sk = CWKeyer()
+    decoder = sk.run()
+    cwt = CWTransmitter()
+    
     sk.set_mode(mode)
     return {"status": "success", "message": f"Mode set to {mode}"}, 200
 

@@ -56,8 +56,8 @@ class StraightKeyHandler:
         
         shutdown_event.wait()
     
-        self.tip.close()
-        Keyer.cleanup_gpio()
+        self.key.close()
+        Keyer.close()
         with self.timer_lock:
             if self.timer is not None:
                 self.timer.cancel()

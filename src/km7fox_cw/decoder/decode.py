@@ -40,7 +40,6 @@ class Decoder:
                     yield "\n\n"
             elif token in ("<EOC>", "<EOW>") and event_buffer:
                 yield self._get_char(event_buffer) + (" " if token == "<EOW>" else "")
-        print("Decoder shutting down")
                     
     def _get_char(self, event_buffer: list[str]) -> str:
         code = "".join(event_buffer)

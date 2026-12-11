@@ -45,7 +45,6 @@ class CWKeyer:
             yield text
             
     def stop(self):
-        print("Stopping CWKeyer...")
         self.shut_down_event.set()
         if self.key_daemon and self.key_daemon.is_alive():
             self.key_daemon.join(timeout=0.1)

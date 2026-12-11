@@ -9,6 +9,7 @@ class CWTransmitter:
     def __init__(self, speed: int=10):
         self.speed = speed
         self.reverse_morse = {value: key for key, value in MORSE_CODE.items()}
+        Keyer.initialize()
         
     def send(self, message: str) -> None:
         time_unit = 60 / (50 * self.speed)

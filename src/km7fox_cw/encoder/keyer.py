@@ -10,10 +10,31 @@ class Keyer:
     on_air = False
     tone = 438
     
-    buzzer = TonalBuzzer(assignments['buzzer'])
-    led = LED(assignments['led'])
-    tx_key = DigitalOutputDevice(assignments['tx_key'], initial_value=False)
-    
+    buzzer = None
+    led = None
+    tx_key = None
+
+    @classmethod
+    def initialize(cls) -> None:
+        if cls.buzzer is None: 
+            cls.buzzer = TonalBuzzer(assignments['buzzer'])
+        if cls.led is None:
+            cls.led = LED(assignments['led'])
+        if cls.tx_key is None:
+            cls.tx_key = DigitalOutputDevice(assignments['tx_key'], initial_value=False)
+        
+    @classmethod
+    def close(cls) -> None:
+        if cls.buzzer is not None:
+            cls.buzzer.close()
+            cls.buzzer = None
+        if cls.led is not None:
+            cls.led.close()
+            cls.led = None
+        if cls.tx_key is not None:
+            cls.tx_key.close()
+            cls.tx_key = None
+
     @classmethod
     def key_down(cls, timing: float=0.0) -> None:
         if cls.tone_on:
@@ -39,9 +60,4 @@ class Keyer:
         cls.on_air = on_air
         cls.tone = tone
         
-    @classmethod
-    def cleanup_gpio(cls) -> None:
-        cls.buzzer.close()
-        cls.led.close()
-        cls.tx_key.close()
          
