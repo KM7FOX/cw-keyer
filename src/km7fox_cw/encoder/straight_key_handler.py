@@ -1,7 +1,7 @@
 from gpiozero import Button
 from signal import pause
 from queue import Queue
-from threading import Lock, Timer
+from threading import Lock, Timer, Event
 
 from km7fox_cw.decoder.events import EventQueue
 from km7fox_cw.decoder.timing_model import TimingModel
@@ -21,7 +21,7 @@ class StraightKeyHandler:
         self.timer = None
         self.timer_lock = Lock()
         
-    def run(self):
+    def run(self, shutdown_event: Event):
         def key_down():
             Keyer.key_down()
             self.event_queue.enqueue_event('DOWN')
@@ -53,9 +53,11 @@ class StraightKeyHandler:
 
         self.key.when_activated = key_down
         self.key.when_deactivated = key_up
-        pause()
         
-    def stop(self):
+        shutdown_event.wait()
+    
+        self.tip.close()
+        Keyer.cleanup_gpio()
         with self.timer_lock:
             if self.timer is not None:
                 self.timer.cancel()

@@ -18,6 +18,7 @@ def stream():
     def generate():
         for text in decoder:
             yield f"data: {text}\n\n"
+        print("Stream generator shutting down")
 
     return Response(
         generate(),
@@ -71,5 +72,13 @@ def send():
     cwt.send(message)
     return {"status": "success", "message": f"Sent: {message}"}, 200
 
+@app.route('/stop', methods=['POST'])
+def stop():
+    print("Stop called")
+    sk.stop()
+    return {"status": "success", "message": "Keyer stopped"}, 200
+
 if __name__ == "__main__":
-	app.run(debug=True, use_reloader=False, host="0.0.0.0", port=5000)
+	app.run(debug=True, use_reloader=False, threaded=True, host="0.0.0.0", port=5000)
+ 
+

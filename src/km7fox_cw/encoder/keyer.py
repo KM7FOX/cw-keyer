@@ -38,4 +38,10 @@ class Keyer:
         cls.led_on = led_on
         cls.on_air = on_air
         cls.tone = tone
+        
+    @classmethod
+    def cleanup_gpio(cls) -> None:
+        cls.buzzer.close()
+        cls.led.close()
+        cls.tx_key.close()
          

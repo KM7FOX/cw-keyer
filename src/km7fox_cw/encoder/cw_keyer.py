@@ -1,4 +1,4 @@
-from threading import Thread
+from threading import Thread, Event
 from queue import Queue
 from signal import pause
 
@@ -14,12 +14,9 @@ class CWKeyer:
         self.paddle = False
         self.running = False
         self.key_daemon = None
+        self.shut_down_event = Event()
         
-    def set_mode(self, mode: str, wpm: int=13):
-        if self.key_daemon and self.key_daemon.is_alive():
-            self.key_handler.stop()
-            self.key_daemon.join(timeout=0.1) 
-        
+    def set_mode(self, mode: str, wpm: int=13):       
         if mode == 'paddle':
             self.paddle = True
             self.timing = TimingModel(wpm=wpm)
@@ -28,7 +25,7 @@ class CWKeyer:
             self.paddle = False
             self.timing = TimingModel()
             self.key_handler = StraightKeyHandler(self.timing, self.decoder_queue)
-        self.key_daemon = Thread(target=self.key_handler.run, daemon=True)
+        self.key_daemon = Thread(target=self.key_handler.run, args=(self.shut_down_event,), daemon=True)
         
     def get_mode(self) -> str:
         return 'paddle' if self.paddle else 'straight'
@@ -43,9 +40,15 @@ class CWKeyer:
         
     def run(self):
         self.key_daemon.start()
-        decoder = Decoder(self.decoder_queue, self.timing, self.paddle).decode_stream()
+        decoder = Decoder(self.decoder_queue, self.timing, self.paddle).decode_stream(self.shut_down_event)
         for text in decoder:
             yield text
+            
+    def stop(self):
+        print("Stopping CWKeyer...")
+        self.shut_down_event.set()
+        if self.key_daemon and self.key_daemon.is_alive():
+            self.key_daemon.join(timeout=0.1)
     
     def set_settings(self, tone_on: bool=True, led_on: bool=True, on_air: bool=False):
         self.key_handler.set_settings(tone_on=tone_on, led_on=led_on, on_air=on_air)

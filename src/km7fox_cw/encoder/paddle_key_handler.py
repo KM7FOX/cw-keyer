@@ -74,19 +74,25 @@ class PaddleKeyHandler:
                 break
             
             
-    def run(self):
+    def run(self, shutdown_event: Event):
         self.tip.when_activated = lambda: self.key_down(1)
         self.ring.when_activated = lambda: self.key_down(3)
 
         self.tip.when_deactivated = self.key_up
         self.ring.when_deactivated = self.key_up
 
-        pause()
+        shutdown_event.wait()
         
-    def stop(self):
         self.stop_event.set()
+
+        print("Shutting down PaddleKeyHandler...")
         if self.key_thread and self.key_thread.is_alive():
-            self.key_thread.join(timeout=0.1)
+            self.key_thread.join()
+
+        self.tip.close()
+        self.ring.close()
+        Keyer.cleanup_gpio()
+        print("PaddleKeyHandler shutdown complete.")
             
     def set_settings(self, tone_on: bool=True, led_on: bool=True, on_air: bool=False):
         Keyer.set_settings(tone_on=tone_on, led_on=led_on, on_air=on_air)   

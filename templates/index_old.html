@@ -1,0 +1,542 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>KM7FOX CW Station</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 950px;
+            margin: 25px auto;
+            padding: 20px;
+            background: #20252b;
+            color: #eee;
+        }
+
+        h1, h2 {
+            color: #80c7ff;
+        }
+
+        section {
+            background: #303841;
+            padding: 18px;
+            margin-bottom: 18px;
+            border-radius: 8px;
+        }
+
+        button, input, textarea, select {
+            font-size: 16px;
+            padding: 9px;
+            margin: 5px;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        button:disabled, input:disabled,
+        select:disabled, textarea:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        textarea {
+            box-sizing: border-box;
+            width: 100%;
+            min-height: 75px;
+            background: #15191e;
+            color: #80ffb0;
+        }
+
+        #decoded {
+            height: 200px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            background: #111;
+            color: #80ffb0;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 19px;
+        }
+
+        .status {
+            color: #80ffb0;
+        }
+
+        .error {
+            color: #ff8080;
+        }
+
+        label {
+            margin-right: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>KM7FOX CW Station</h1>
+
+<p id="status" class="status">Initializing...</p>
+
+<!-- RECEIVED CW -->
+
+<section>
+    <h2>Received CW</h2>
+
+    <div id="decoded"></div>
+
+    <button id="clearButton" disabled>Clear</button>
+</section>
+
+
+<!-- KEYER CONTROLS -->
+
+<section>
+    <h2>Keyer Controls</h2>
+
+    <label>
+        Keyer:
+        <select id="mode">
+            <option value="paddle" selected>Paddle</option>
+            <option value="straight">Straight</option>
+        </select>
+    </label>
+
+    <button id="modeButton" disabled>Change Mode</button>
+
+    <br><br>
+
+    <label>
+        Speed (WPM):
+        <input type="number" id="speed"
+               min="5" max="60" value="15" disabled>
+    </label>
+
+    <button id="speedButton" disabled>Set Speed</button>
+
+    <p id="controlStatus"></p>
+</section>
+
+
+<!-- TRANSMIT -->
+
+<section>
+    <h2>Transmit CW</h2>
+
+    <textarea id="message"
+              placeholder="Enter your CW message..."
+              disabled></textarea>
+
+    <br>
+
+    <button id="sendButton" disabled>Send CW</button>
+
+    <p id="sendStatus"></p>
+</section>
+
+
+<!-- SETTINGS -->
+
+<section>
+    <h2>Settings</h2>
+
+    <label>
+        <input type="checkbox" id="tone" checked disabled>
+        Tone
+    </label>
+
+    <label>
+        <input type="checkbox" id="led" checked disabled>
+        LED
+    </label>
+
+    <label>
+        <input type="checkbox" id="onAir" disabled>
+        On Air
+    </label>
+
+    <br>
+
+    <button id="settingsButton" disabled>
+        Apply Settings
+    </button>
+
+    <p id="settingsStatus"></p>
+</section>
+
+
+<script>
+
+// --------------------------------------------------
+// DOM REFERENCES
+// --------------------------------------------------
+
+const $ = id => document.getElementById(id);
+
+let eventSource = null;
+let initialized = false;
+let busy = false;
+
+
+// --------------------------------------------------
+// STATUS
+// --------------------------------------------------
+
+function showStatus(message, error = false) {
+    $("status").textContent = message;
+    $("status").className = error ? "error" : "status";
+}
+
+
+// --------------------------------------------------
+// CONTROL ENABLE/DISABLE
+// --------------------------------------------------
+
+function enableControls(enabled) {
+    const controls = [
+        "mode",
+        "modeButton",
+        "speed",
+        "speedButton",
+        "message",
+        "sendButton",
+        "tone",
+        "led",
+        "onAir",
+        "settingsButton",
+        "clearButton"
+    ];
+
+    controls.forEach(id => {
+        $(id).disabled = !enabled;
+    });
+}
+
+function setBusy(value) {
+    busy = value;
+
+    $("mode").disabled = value;
+    $("modeButton").disabled = value;
+
+    const operationalControls = [
+        "speed",
+        "speedButton",
+        "message",
+        "sendButton",
+        "tone",
+        "led",
+        "onAir",
+        "settingsButton",
+        "clearButton"
+    ];
+
+    operationalControls.forEach(id => {
+        $(id).disabled = value || !initialized;
+    });
+}
+
+
+// --------------------------------------------------
+// API HELPER
+// --------------------------------------------------
+
+async function api(url, options = {}) {
+
+    const response = await fetch(url, options);
+
+    const data = await response.json();
+
+    if (!response.ok || data.status === "error") {
+        throw new Error(data.message || `HTTP ${response.status}`);
+    }
+
+    return data;
+}
+
+
+// --------------------------------------------------
+// INITIALIZATION
+// --------------------------------------------------
+
+
+async function initialize() {
+
+    enableControls(false);
+    showStatus("Initializing Paddle mode...");
+
+    try {
+
+        // 1. Set default operating mode explicitly
+
+        const mode = "paddle";
+        $("mode").value = mode;
+
+        await api("/set_mode/" + mode);
+
+        // 2. Retrieve current speed
+
+        await getSpeed();
+
+        // 3. Start CW decoder stream
+
+        startStream();
+
+        // 4. Enable controls
+
+        initialized = true;
+        enableControls(true);
+
+        showStatus("Ready - Paddle mode");
+
+    } catch (error) {
+
+        console.error(error);
+
+        initialized = false;
+        enableControls(false);
+
+        $("mode").disabled = false;
+        $("modeButton").disabled = false;
+
+        showStatus("Initialization failed: " + error.message, true);
+    }
+}
+
+
+
+// --------------------------------------------------
+// MODE CHANGE
+// --------------------------------------------------
+
+async function changeMode() {
+
+    if (busy) return;
+
+    const mode = $("mode").value;
+
+    setBusy(true);
+
+    // Stop existing stream before changing mode
+
+    // stopStream();
+
+    showStatus("Changing to " + mode + " mode...");
+
+    try {
+
+        await api("/set_mode/" + mode);
+
+        // Refresh speed after mode initialization
+
+        await getSpeed();
+
+        // Restart stream only after successful initialization
+
+        // startStream();
+
+        initialized = true;
+
+        showStatus("Ready - " + mode + " mode");
+
+    } catch (error) {
+
+        console.error(error);
+
+        initialized = false;
+
+        showStatus("Mode change failed: " + error.message, true);
+
+    } finally {
+
+        setBusy(false);
+    }
+}
+
+
+// --------------------------------------------------
+// SPEED
+// --------------------------------------------------
+
+async function getSpeed() {
+
+    const data = await api("/get_speed");
+
+    $("speed").value = data.speed;
+}
+
+
+async function setSpeed() {
+
+    const speed = parseInt($("speed").value, 10);
+
+    if (!Number.isInteger(speed) || speed < 5 || speed > 60) {
+        $("controlStatus").textContent = "Invalid speed";
+        return;
+    }
+
+    try {
+
+        const data = await api("/set_speed/" + speed);
+
+        $("controlStatus").textContent = data.message;
+
+    } catch (error) {
+
+        $("controlStatus").textContent = error.message;
+    }
+}
+
+
+// --------------------------------------------------
+// RECEIVED CW - SERVER SENT EVENTS
+// --------------------------------------------------
+
+function startStream() {
+
+    stopStream();
+
+    showStatus("Connecting to CW decoder...");
+
+    eventSource = new EventSource("/stream");
+
+    eventSource.onopen = function() {
+        showStatus("Connected - " + $("mode").value + " mode");
+    };
+
+    eventSource.onmessage = function(event) {
+
+        const decoded = $("decoded");
+
+        $("decoded").textContent += event.data;
+
+        $("decoded").scrollTop = $("decoded").scrollHeight;
+    };
+
+    eventSource.onerror = function() {
+
+        showStatus("CW stream interrupted; reconnecting...", true);
+    };
+}
+
+
+function stopStream() {
+
+    if (eventSource !== null) {
+
+        eventSource.close();
+        eventSource = null;
+    }
+}
+
+
+function clearDecoded() {
+    $("decoded").textContent = "";
+}
+
+
+// --------------------------------------------------
+// TRANSMIT CW
+// --------------------------------------------------
+
+async function sendMessage() {
+
+    const message = $("message").value.trim();
+
+    if (!message) return;
+
+    $("sendButton").disabled = true;
+
+    try {
+
+        const data = await api("/send", {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                message: message
+            })
+        });
+
+        $("sendStatus").textContent = data.message;
+
+        $("message").value = "";
+
+    } catch (error) {
+
+        $("sendStatus").textContent = error.message;
+
+    } finally {
+
+        $("sendButton").disabled = !initialized;
+    }
+}
+
+
+// --------------------------------------------------
+// SETTINGS
+// --------------------------------------------------
+
+async function updateSettings() {
+
+    const settings = {
+        tone_on: $("tone").checked,
+        led_on: $("led").checked,
+        on_air: $("onAir").checked
+    };
+
+    try {
+
+        const data = await api("/set_settings", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(settings)
+        });
+
+        $("settingsStatus").textContent = data.message;
+
+    } catch (error) {
+
+        $("settingsStatus").textContent = error.message;
+    }
+}
+
+
+// --------------------------------------------------
+// EVENT HANDLERS
+// --------------------------------------------------
+
+$("modeButton").addEventListener("click", changeMode);
+
+$("speedButton").addEventListener("click", setSpeed);
+
+$("sendButton").addEventListener("click", sendMessage);
+
+$("settingsButton").addEventListener("click", updateSettings);
+
+$("clearButton").addEventListener("click", clearDecoded);
+
+
+// --------------------------------------------------
+// START
+// --------------------------------------------------
+
+window.addEventListener("DOMContentLoaded", initialize);
+
+</script>
+
+</body>
+</html>

@@ -1,4 +1,5 @@
 from queue import Queue, Empty
+from threading import Event
 
 from km7fox_cw.decoder.timing_model import TimingModel
 from km7fox_cw.morse import MORSE_CODE
@@ -14,10 +15,10 @@ class Decoder:
         self.timing = timing
         self.paddle = paddle
         
-    def decode_stream(self):
+    def decode_stream(self, shutdown_event: Event):
         event_buffer = []
         sending = False
-        while True:
+        while not shutdown_event.is_set():
             if not self.timing.ready:
                 continue
             
@@ -39,6 +40,7 @@ class Decoder:
                     yield "\n\n"
             elif token in ("<EOC>", "<EOW>") and event_buffer:
                 yield self._get_char(event_buffer) + (" " if token == "<EOW>" else "")
+        print("Decoder shutting down")
                     
     def _get_char(self, event_buffer: list[str]) -> str:
         code = "".join(event_buffer)
