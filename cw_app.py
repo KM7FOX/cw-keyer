@@ -74,12 +74,12 @@ def send():
     # Handle POST request for sending CW messages
     # get the message from the request and send it using CWTransmitter
     message = request.get_json().get('message')
+    cwt.speed = sk.get_speed()  # Ensure the transmitter speed matches the keyer speed
     cwt.send(message)
     return {"status": "success", "message": f"Sent: {message}"}, 200
 
 @app.route('/stop', methods=['POST'])
 def stop():
-    print("Stop called")
     sk.stop()
     return {"status": "success", "message": "Keyer stopped"}, 200
 

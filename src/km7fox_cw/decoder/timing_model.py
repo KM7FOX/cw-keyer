@@ -12,6 +12,7 @@ class TimingModel:
         self.wpm = wpm
         
     def set_speed(self, wpm: int) -> None:
+        self.wpm = wpm
         dit = 1.2 / wpm * 1000
         self.dit_ms = round(dit)
         self.dah_ms = round(3 * dit)

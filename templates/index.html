@@ -118,7 +118,7 @@
 <!-- RECEIVED CW -->
 
 <section>
-    <h2>Received CW</h2>
+    <h2>Sent CW</h2>
 
     <div id="decoded"></div>
 
@@ -390,7 +390,6 @@ async function sendMessage() {
         });
 
         $("sendStatus").textContent = data.message;
-        $("message").value = "";
 
     } catch (error) {
         $("sendStatus").textContent = error.message;
