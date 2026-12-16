@@ -133,14 +133,16 @@
 
     <p>Keyer Mode: <strong id="activeMode">—</strong></p>
 
-    <label>
-        Speed (WPM):
-        <input type="number" id="speed"
-               min="5" max="60" value="15" disabled>
-    </label>
+    <p id="KeyerSpeedCtrl">
+        <label>
+            Speed (WPM):
+            <input type="number" id="speed"
+                min="5" max="60" value="15" disabled>
+        </label>
 
-    <button id="speedButton" disabled>Set Speed</button>
-    <p id="controlStatus"></p>
+        <button id="speedButton" disabled>Set Speed</button>
+        <p id="controlStatus"></p>
+    </p>
 </section>
 
 
@@ -154,6 +156,17 @@
               disabled></textarea>
 
     <br>
+
+    <p id="TXSpeedCtrl">
+        <label>
+            Speed (WPM):
+            <input type="number" id="TXSpeed"
+                min="5" max="60" value="15" disabled>
+        </label>
+
+        <button id="TXSpeedButton" disabled>Set Speed</button>
+        <p id="TXControlStatus"></p>
+    </p>
 
     <button id="sendButton" disabled>Send CW</button>
 
@@ -280,6 +293,9 @@ async function initialize(mode) {
         const speedDisabled = mode === "straight";
         $("speed").disabled = speedDisabled;
         $("speedButton").disabled = speedDisabled;
+        $("TXSpeed").disabled = !speedDisabled;
+        $("TXSpeedButton").disabled = !speedDisabled;
+
 
         $("modeDialog").close();
         showStatus("Ready - " + $("activeMode").textContent + " mode");
@@ -308,24 +324,37 @@ async function initialize(mode) {
 async function getSpeed() {
     const data = await api("/get_speed");
     $("speed").value = data.speed;
+    $("TXSpeed").value = data.speed;
 }
 
 
 async function setSpeed() {
-    const speed = parseInt($("speed").value, 10);
+    let speedVal = $("speed");
+    let ctrlStatus = $("ControlStatus");
+    if ($("speed").disabled) {
+        speedVal = $("TXSpeed");
+        ctrlStatus = $("TXControlStatus");
+    }
+
+    console.log(ctrlStatus);
+    
+    const speed = parseInt(speedVal.value, 10);
+    console.log("Setting speed to ", speed);
 
     if (!Number.isInteger(speed) || speed < 5 || speed > 60) {
-        $("controlStatus").textContent = "Invalid speed";
+        ctrlStatus.textContent = "Invalid speed";
         return;
     }
 
     try {
         const data = await api("/set_speed/" + speed);
-        $("controlStatus").textContent = data.message;
-
+        ctrlStatus.textContent = data.message;
     } catch (error) {
-        $("controlStatus").textContent = error.message;
+        console.log(error.message);
+        ctrlStatus.textContent = error.message;
     }
+
+    await getSpeed();
 }
 
 
@@ -440,6 +469,7 @@ $("modeForm").addEventListener("submit", function(event) {
 });
 
 $("speedButton").addEventListener("click", setSpeed);
+$("TXSpeedButton").addEventListener("click", setSpeed);
 $("sendButton").addEventListener("click", sendMessage);
 $("settingsButton").addEventListener("click", updateSettings);
 $("clearButton").addEventListener("click", clearDecoded);
