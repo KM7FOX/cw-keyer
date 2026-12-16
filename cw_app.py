@@ -68,6 +68,11 @@ def set_speed(wpm):
 def get_speed():
     speed = sk.get_speed()
     return {"status": "success", "speed": speed}, 200
+
+@app.route('/get_est_speed')
+def get_est_speed():
+    est_speed = sk.get_est_speed()
+    return {"status": "success", "est_speed": est_speed}, 200
     
 @app.route('/send', methods=['POST'])
 def send():

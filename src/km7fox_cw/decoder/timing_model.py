@@ -1,6 +1,6 @@
 class TimingModel:
-    def __init__(self, wpm: int=0):
-        if wpm:
+    def __init__(self, dynamic: bool=True, wpm: int=0):
+        if not dynamic:
             dit = 1.2 / wpm * 1000
             self.dit_ms = round(dit)
             self.dah_ms = round(3 * dit)

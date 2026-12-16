@@ -70,6 +70,10 @@
             color: #ff8080;
         }
 
+        .small {
+            font-size: small;
+        }
+
         label {
             margin-right: 15px;
         }
@@ -119,9 +123,10 @@
 
 <section>
     <h2>Sent CW</h2>
-
+    <div class="small"><span id="wpm">?</span> WPM</div>
+    <br />
     <div id="decoded"></div>
-
+    <br />
     <button id="clearButton" disabled>Clear</button>
 </section>
 
@@ -283,6 +288,9 @@ async function initialize(mode) {
         // Start the decoder stream once, after successful initialization.
         startStream();
 
+        updateEstSpeed();
+        setInterval(updateEstSpeed, 1000);
+
         $("activeMode").textContent =
             mode === "paddle" ? "Paddle" : "Straight";
 
@@ -330,7 +338,7 @@ async function getSpeed() {
 
 async function setSpeed() {
     let speedVal = $("speed");
-    let ctrlStatus = $("ControlStatus");
+    let ctrlStatus = $("controlStatus");
     if ($("speed").disabled) {
         speedVal = $("TXSpeed");
         ctrlStatus = $("TXControlStatus");
@@ -355,6 +363,15 @@ async function setSpeed() {
     }
 
     await getSpeed();
+}
+
+async function updateEstSpeed() {
+    try {
+        const data = await api("/get_est_speed");
+        $("wpm").textContent = data.est_speed === 0 ? "?" : data.est_speed;
+    } catch (error) {
+        console.log("Error getting estimated speed:", error.message);
+    }
 }
 
 
