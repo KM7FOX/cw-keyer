@@ -17,12 +17,13 @@ def main():
             break
         elif response.upper().startswith('/S'):
             try:
-                speed = int(response[2:])
+                cpm = int(response[2:4])
+                wpm = int(response[5:])
             except:
                 print(f'Invalid speed: "{response[2:]}"')
                 continue
-            CWT.speed = speed
-            print(f'Speed set to {speed} WPM')
+            CWT.set_speed(cpm, wpm)
+            print(f'Speed set to {cpm} | {wpm}')
         elif response.upper() == '/R':  # repeat message
             play(message)
         elif response.upper() == '/T':  # toggle side tone
