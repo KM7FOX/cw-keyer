@@ -3,6 +3,7 @@ from threading import Event
 
 from km7fox_cw.decoder.timing_model import TimingModel
 from km7fox_cw.morse import MORSE_CODE
+from km7fox_cw.timings import Timings
 
 
 ELEMENT_THRESHOLD_SCALAR = 2.0
@@ -14,6 +15,7 @@ class Decoder:
         self.decoder_queue = decoder_queue
         self.timing = timing
         self.paddle = paddle
+        self.farns_timings = Timings()
         
     def decode_stream(self, shutdown_event: Event):
         event_buffer = []
@@ -61,9 +63,9 @@ class Decoder:
             if event.state == "DOWN":
                 return "-" if event.duration_ms == timing.dah_ms else "."
             
-            if event.duration_ms >= 7 * timing.dit_ms:
+            if event.duration_ms >= self.farns_timings.word_space:
                 return "<EOW>"
-            elif event.duration_ms >= 3 * timing.dit_ms:
+            elif event.duration_ms >= self.farns_timings.char_space:
                 return "<EOC>"
             
             else:

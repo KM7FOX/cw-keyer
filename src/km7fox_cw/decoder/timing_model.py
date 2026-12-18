@@ -1,23 +1,33 @@
+from km7fox_cw.timings import Timings
+
 class TimingModel:
-    def __init__(self, dynamic: bool=True, wpm: int=0):
+    def __init__(self, dynamic: bool=True, cpm: int=0, wpm: int=0):
         if not dynamic:
-            dit = 1.2 / wpm * 1000
-            self.dit_ms = round(dit)
-            self.dah_ms = round(3 * dit)
+            assert cpm > 0 and wpm > 0 and wpm <= cpm, "Invalid cpm and wpm"
+            self.timings = Timings()
+            self.timings.update_timings(cpm, wpm)
+            self.dit_ms = self.timings.dit
+            self.dah_ms = self.timings.dah
             self.ready = True
         else:
             self.dit_ms = None
             self.dah_ms = None
             self.ready = False
         self.wpm = wpm
+        self.cpm = cpm
+        self.dynamic = dynamic
         
-    def set_speed(self, wpm: int) -> None:
+    def set_speed(self, cpm: int, wpm: int) -> None:
+        assert not self.dynamic, "Can't set speed in dynamic mode"
+        assert cpm > 0 and wpm > 0 and wpm <= cpm, "Invalid cpm and wpm"
         self.wpm = wpm
-        dit = 1.2 / wpm * 1000
-        self.dit_ms = round(dit)
-        self.dah_ms = round(3 * dit)
+        self.cpm = cpm
+        self.timings.update_timings(cpm, wpm)
+        self.dit_ms = self.timings.dit
+        self.dah_ms = self.timings.dah
 
     def try_bootstrap(self, down_durations: list[int]) -> bool:
+        assert self.dynamic, "non-dynamic should not call try_bootstrap"
         for i, d1 in enumerate(down_durations):
             for d2 in down_durations[i + 1:]:
                 short = min(d1, d2)
@@ -38,6 +48,7 @@ class TimingModel:
         return False
 
     def refine_centers(self, down_times):
+        assert self.dynamic, "non-dynamic should not call refine_center"
         dits = []
         dahs = []
 

@@ -15,13 +15,12 @@ class CWKeyer:
         self.running = False
         self.key_daemon = None
         self.shut_down_event = Event()
-        self.wpm = 13
         
     def set_mode(self, mode: str):       
         if mode == 'paddle':
             self.paddle = True
-            self.timing = TimingModel(dynamic=False, wpm=self.wpm)
-            self.key_handler = PaddleKeyHandler(self.timing, self.decoder_queue, self.wpm)
+            self.timing = TimingModel(dynamic=False, cpm=13, wpm=13)
+            self.key_handler = PaddleKeyHandler(self.timing, self.decoder_queue)
         elif mode == 'straight':
             self.paddle = False
             self.timing = TimingModel()
@@ -31,14 +30,14 @@ class CWKeyer:
     def get_mode(self) -> str:
         return 'paddle' if self.paddle else 'straight'
         
-    def set_speed(self, wpm: int):
-        self.wpm = wpm
-        if self.paddle:
-            self.key_handler.set_speed(wpm)
-            self.timing.set_speed(wpm)
+    def set_speed(self, cpm: int=0, wpm: int=0):
+        assert self.paddle, "Not used for straight key"
+        assert cpm > 0 and wpm > 0 and wpm <= cpm, "Invalid parameters"
+        self.key_handler.set_speed(cpm, wpm)
+        self.timing.set_speed(cpm, wpm)
             
     def get_speed(self) -> int:
-        return int(self.wpm)
+       return self.key_handler.get_speed()
     
     def get_est_speed(self) -> int:
         return round(self.timing.wpm) if self.timing.ready else 0

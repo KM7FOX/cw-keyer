@@ -8,13 +8,14 @@ from km7fox_cw.decoder.events import EventQueue
 from km7fox_cw.decoder.timing_model import TimingModel
 from km7fox_cw.encoder.keyer import Keyer
 from km7fox_cw.encoder.gpio_assignments import assignments
+from km7fox_cw.timings import Timings
 
 
 class PaddleKeyHandler:
-    def __init__(self, timing: TimingModel, decoder_queue: Queue, wpm: int=13):
+    def __init__(self, timing: TimingModel, decoder_queue: Queue):
         self.timing = timing
         self.decoder_queue = decoder_queue
-        self.time_unit = 60 / (wpm * 50)
+        self.farns_timings = Timings()
 
         self.event_queue = EventQueue(timing, self.decoder_queue, dynamic=False)
         self.tip = Button(assignments['tip_key'], pull_up=True, bounce_time=0.02)
@@ -26,8 +27,12 @@ class PaddleKeyHandler:
         Keyer.initialize()
         
         
-    def set_speed(self, wpm: int) -> None:
-        self.time_unit = 60 / (wpm * 50)
+    def set_speed(self, cpm: int, wpm: int) -> None:
+        self.farns_timings.update_timings(cpm, wpm)
+        
+        
+    def get_speed(self):
+        return self.farns_timings.char_per_minute, self.farns_timings.words_per_minute
         
 
     def key_down(self, length):
@@ -67,12 +72,13 @@ class PaddleKeyHandler:
 
     def _generate_events(self, length, stop_event):
         while not stop_event.is_set():
+            duration = self.farns_timings.dah if length == 3 else self.farns_timings.dit
             yield True
-            sleep(self.time_unit * length)
+            sleep(duration / 1000)
 
             yield False
 
-            if stop_event.wait(self.time_unit):
+            if stop_event.wait(self.farns_timings.dit / 1000):
                 break
             
             

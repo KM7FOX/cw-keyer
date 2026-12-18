@@ -66,3 +66,6 @@ class StraightKeyHandler:
     def set_settings(self, tone_on: bool=True, led_on: bool=True, on_air: bool=False):
         Keyer.set_settings(tone_on=tone_on, led_on=led_on, on_air=on_air)
         
+    def get_speed(self):
+        return self.timing.wpm
+        
