@@ -21,6 +21,8 @@ class StraightKeyHandler:
         self.timer = None
         self.timer_lock = Lock()
         
+        Keyer.initialize()
+        
     def run(self, shutdown_event: Event):
         def key_down():
             Keyer.key_down()
@@ -67,5 +69,5 @@ class StraightKeyHandler:
         Keyer.set_settings(tone_on=tone_on, led_on=led_on, on_air=on_air)
         
     def get_speed(self):
-        return self.timing.wpm
+        return int(self.timing.wpm)
         
