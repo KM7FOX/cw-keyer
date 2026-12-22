@@ -5,8 +5,8 @@ def main():
     print('Started...')
 
     sk = CWKeyer()
-    sk.set_mode('straight')
-    # sk.set_speed(15, 10)
+    sk.set_mode('paddle')
+    sk.set_speed(15, 15)
     decoder = sk.run()
     tone_on = True
     on_air = False
@@ -22,7 +22,7 @@ def main():
             
             if text == 'X ':
                 print('Exiting')
-                print(f'Speed was {sk.get_speed()} WPM')
+                print(f'Speed was {sk.get_est_speed()} WPM')
                 break
             elif text == 'T ':
                 tone_on = not tone_on

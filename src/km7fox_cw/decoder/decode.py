@@ -1,9 +1,9 @@
 from queue import Queue, Empty
 from threading import Event
 
-from km7fox_cw.decoder.timing_model import TimingModel
+from km7fox_cw.straight_timings import TimingModel
 from km7fox_cw.morse import MORSE_CODE
-from km7fox_cw.timings import Timings
+from km7fox_cw.paddle_timings import Timings
 
 
 ELEMENT_THRESHOLD_SCALAR = 2.0
@@ -21,7 +21,7 @@ class Decoder:
         event_buffer = []
         sending = False
         while not shutdown_event.is_set():
-            if not self.timing.ready:
+            if not self.paddle and not self.timing.ready:
                 continue
             
             try:
@@ -29,7 +29,7 @@ class Decoder:
             except Empty:
                 token = "<EOM>"
             else:
-                token = self._classify_event(event, self.timing)
+                token = self._classify_event(event)
 
             if token in (".", "-"):
                 event_buffer.append(token)
@@ -48,20 +48,20 @@ class Decoder:
         event_buffer.clear()
         return MORSE_CODE.get(code, "*")
                     
-    def _classify_event(self, event, timing) -> str:
+    def _classify_event(self, event) -> str:
         if not self.paddle:
             if event.state == "DOWN":
-                return "-" if event.duration_ms > ELEMENT_THRESHOLD_SCALAR * timing.dit_ms else "."
+                return "-" if event.duration_ms > ELEMENT_THRESHOLD_SCALAR * self.timing.dit_ms else "."
 
-            if event.duration_ms > WORD_GAP_THRESHOLD_SCALAR * timing.dit_ms:
+            if event.duration_ms > WORD_GAP_THRESHOLD_SCALAR * self.timing.dit_ms:
                 return "<EOW>"
-            elif event.duration_ms > ELEMENT_THRESHOLD_SCALAR * timing.dit_ms:
+            elif event.duration_ms > ELEMENT_THRESHOLD_SCALAR * self.timing.dit_ms:
                 return "<EOC>"
             else:
                 return ""
         else:
             if event.state == "DOWN":
-                return "-" if event.duration_ms == timing.dah_ms else "."
+                return "-" if event.duration_ms == self.farns_timings.dah else "."
             
             if event.duration_ms >= self.farns_timings.word_space:
                 return "<EOW>"

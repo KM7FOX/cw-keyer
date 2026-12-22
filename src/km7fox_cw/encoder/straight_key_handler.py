@@ -4,7 +4,7 @@ from queue import Queue
 from threading import Lock, Timer, Event
 
 from km7fox_cw.decoder.events import EventQueue
-from km7fox_cw.decoder.timing_model import TimingModel
+from km7fox_cw.straight_timings import TimingModel
 from km7fox_cw.encoder.keyer import Keyer
 from km7fox_cw.encoder.gpio_assignments import assignments
 
@@ -14,7 +14,7 @@ class StraightKeyHandler:
         self.timing = timing
         self.decoder_queue = decoder_queue
         
-        self.event_queue = EventQueue(self.timing, self.decoder_queue)
+        self.event_queue = EventQueue(self.decoder_queue, timing=self.timing)
         self.key = Button(assignments['tip_key'], pull_up=True, bounce_time=0.05)
         
         self.timeout_seconds = 2.0

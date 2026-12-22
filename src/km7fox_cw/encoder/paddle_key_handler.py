@@ -5,19 +5,18 @@ from threading import Thread, Event
 from time import sleep
 
 from km7fox_cw.decoder.events import EventQueue
-from km7fox_cw.decoder.timing_model import TimingModel
+from km7fox_cw.straight_timings import TimingModel
 from km7fox_cw.encoder.keyer import Keyer
 from km7fox_cw.encoder.gpio_assignments import assignments
-from km7fox_cw.timings import Timings
+from km7fox_cw.paddle_timings import Timings
 
 
 class PaddleKeyHandler:
-    def __init__(self, timing: TimingModel, decoder_queue: Queue):
-        self.timing = timing
+    def __init__(self, decoder_queue: Queue):
         self.decoder_queue = decoder_queue
         self.farns_timings = Timings()
 
-        self.event_queue = EventQueue(timing, self.decoder_queue, dynamic=False)
+        self.event_queue = EventQueue(self.decoder_queue, dynamic=False)
         self.tip = Button(assignments['tip_key'], pull_up=True, bounce_time=0.02)
         self.ring = Button(assignments['ring_key'], pull_up=True, bounce_time=0.02)
 
@@ -25,15 +24,6 @@ class PaddleKeyHandler:
         self.key_thread = None
         
         Keyer.initialize()
-        
-        
-    def set_speed(self, cpm: int, wpm: int) -> None:
-        self.farns_timings.update_timings(cpm, wpm)
-        
-        
-    def get_speed(self):
-        return self.farns_timings.char_per_minute, self.farns_timings.words_per_minute
-        
 
     def key_down(self, length):
         self.stop_event.set()
@@ -43,12 +33,10 @@ class PaddleKeyHandler:
             args=(length, self.stop_event),
             daemon=True
         )
-        self.key_thread.start()
-        
+        self.key_thread.start()  
 
     def key_up(self):
         self.stop_event.set()
-        
 
     def _run_generator(self, length, stop_event):
         keyed = False
@@ -67,8 +55,7 @@ class PaddleKeyHandler:
         finally:
             if keyed:
                 Keyer.key_up()
-                self.event_queue.enqueue_event('UP')
-                
+                self.event_queue.enqueue_event('UP')         
 
     def _generate_events(self, length, stop_event):
         while not stop_event.is_set():
@@ -79,8 +66,7 @@ class PaddleKeyHandler:
             yield False
 
             if stop_event.wait(self.farns_timings.dit / 1000):
-                break
-            
+                break  
             
     def run(self, shutdown_event: Event):
         self.tip.when_activated = lambda: self.key_down(1)

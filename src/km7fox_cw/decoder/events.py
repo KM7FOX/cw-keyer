@@ -3,7 +3,7 @@ from collections import deque
 from time import perf_counter_ns
 from queue import Queue
 
-from km7fox_cw.decoder.timing_model import TimingModel
+from km7fox_cw.straight_timings import TimingModel
 
 
 @dataclass
@@ -14,7 +14,7 @@ class Event:
     
     
 class EventQueue:
-    def __init__(self, timing: TimingModel, decoder_queue: Queue, dynamic: bool=True):
+    def __init__(self, decoder_queue: Queue, dynamic: bool=True, timing: TimingModel=None):
         self.event_queue = deque()
         self.decoder_queue = decoder_queue
         self.timing = timing

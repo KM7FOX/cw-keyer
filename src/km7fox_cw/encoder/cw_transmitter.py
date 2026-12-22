@@ -2,7 +2,7 @@ from gpiozero import TonalBuzzer, LED, DigitalOutputDevice
 from time import sleep
 
 from km7fox_cw.morse import MORSE_CODE
-from km7fox_cw.timings import Timings
+from km7fox_cw.paddle_timings import Timings
 from km7fox_cw.encoder.keyer import Keyer
 
 
