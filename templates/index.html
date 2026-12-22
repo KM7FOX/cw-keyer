@@ -140,8 +140,11 @@
 
     <p id="KeyerSpeedCtrl">
         <label>
-            Speed (WPM):
-            <input type="number" id="speed"
+            Speed (CPM):
+            <input type="number" id="cpmSpeed"
+                min="5" max="60" value="15" disabled>
+            (WPM):
+            <input type="number" id="wpmSpeed"
                 min="5" max="60" value="15" disabled>
         </label>
 
@@ -164,8 +167,11 @@
 
     <p id="TXSpeedCtrl">
         <label>
-            Speed (WPM):
-            <input type="number" id="TXSpeed"
+            Speed (CPM):
+            <input type="number" id="TXCpmSpeed"
+                min="5" max="60" value="15" disabled>
+            (WPM):
+            <input type="number" id="TXWpmSpeed"
                 min="5" max="60" value="15" disabled>
         </label>
 
@@ -235,8 +241,12 @@ function showStatus(message, error = false) {
 
 function enableControls(enabled) {
     const controls = [
-        "speed",
+        "cpmSpeed",
+        "wpmSpeed",
+        "TXCpmSpeed",
+        "TXWpmSpeed",
         "speedButton",
+        "TXSpeedButton",
         "message",
         "sendButton",
         "tone",
@@ -299,9 +309,11 @@ async function initialize(mode) {
 
         // Straight-key mode has no adjustable sending speed.
         const speedDisabled = mode === "straight";
-        $("speed").disabled = speedDisabled;
+        $("cpmSpeed").disabled = speedDisabled;
+        $("wpmSpeed").disabled = speedDisabled;
         $("speedButton").disabled = speedDisabled;
-        $("TXSpeed").disabled = !speedDisabled;
+        $("TXCpmSpeed").disabled = !speedDisabled;
+        $("TXWpmSpeed").disabled = !speedDisabled;
         $("TXSpeedButton").disabled = !speedDisabled;
 
 
@@ -331,31 +343,31 @@ async function initialize(mode) {
 
 async function getSpeed() {
     const data = await api("/get_speed");
-    $("speed").value = data.speed;
-    $("TXSpeed").value = data.speed;
+    speed = data.speed
+    $("cpmSpeed").value = data.speed[0];
+    $("wpmSpeed").value = data.speed[1];
+    $("TXCpmSpeed").value = data.speed[0];
+    $("TXWpmSpeed").value = data.speed[1];
 }
 
 
 async function setSpeed() {
-    let speedVal = $("speed");
+    let cpmSpeedVal = $("cpmSpeed");
+    let wpmSpeedVal = $("wpmSpeed");
     let ctrlStatus = $("controlStatus");
-    if ($("speed").disabled) {
-        speedVal = $("TXSpeed");
+    if ($("cpmSpeed").disabled) {
+        cpmSpeedVal = $("TXCpmSpeed");
+        wpmSpeedVal = $("TXWpmSpeed");
         ctrlStatus = $("TXControlStatus");
     }
 
     console.log(ctrlStatus);
     
-    const speed = parseInt(speedVal.value, 10);
-    console.log("Setting speed to ", speed);
-
-    if (!Number.isInteger(speed) || speed < 5 || speed > 60) {
-        ctrlStatus.textContent = "Invalid speed";
-        return;
-    }
+    const cpmSpeed = parseInt(cpmSpeedVal.value, 10);
+    const wpmSpeed = parseInt(wpmSpeedVal.value, 10);
 
     try {
-        const data = await api("/set_speed/" + speed);
+        const data = await api("/set_speed?cpm=" + cpmSpeed + "&wpm=" + wpmSpeed);
         ctrlStatus.textContent = data.message;
     } catch (error) {
         console.log(error.message);

@@ -59,15 +59,19 @@ def set_settings():
     )
     return {"status": "success", "message": "Settings updated"}, 200
 
-@app.route('/set_speed/<int:wpm>')
-def set_speed(wpm):
-    sk.set_speed(wpm)
-    return {"status": "success", "message": f"Speed set to {wpm} WPM"}, 200
+@app.route('/set_speed')
+def set_speed():
+    cpm = request.args.get('cpm', default=0, type=int)
+    wpm = request.args.get('wpm', default=0, type=int)
+    if cpm == 0 or wpm == 0 or wpm > cpm:
+        return {"status": "error", "message": "Invalid parameters"}, 400
+    sk.set_speed(cpm, wpm)
+    return {"status": "success", "message": f"Speed set to {cpm} CPM {wpm} WPM"}, 200
 
 @app.route('/get_speed')
 def get_speed():
-    speed = sk.get_speed()
-    return {"status": "success", "speed": speed}, 200
+    cpm, wpm = sk.get_speed()
+    return {"status": "success", "speed": (cpm, wpm)}, 200
 
 @app.route('/get_est_speed')
 def get_est_speed():
@@ -79,7 +83,7 @@ def send():
     # Handle POST request for sending CW messages
     # get the message from the request and send it using CWTransmitter
     message = request.get_json().get('message')
-    cwt.speed = sk.get_speed()  # Ensure the transmitter speed matches the keyer speed
+    cwt.set_speed(*sk.get_speed())  # Ensure the transmitter speed matches the keyer speed
     cwt.send(message)
     return {"status": "success", "message": f"Sent: {message}"}, 200
 
