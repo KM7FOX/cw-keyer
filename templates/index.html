@@ -299,7 +299,7 @@ async function initialize(mode) {
         startStream();
 
         updateEstSpeed();
-        setInterval(updateEstSpeed, 1000);
+        setInterval(updateEstSpeed, 10000);
 
         $("activeMode").textContent =
             mode === "paddle" ? "Paddle" : "Straight";
