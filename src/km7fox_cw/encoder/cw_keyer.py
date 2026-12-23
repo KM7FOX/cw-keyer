@@ -56,7 +56,10 @@ class CWKeyer:
         if self.key_daemon and self.key_daemon.is_alive():
             self.key_daemon.join(timeout=0.1)
     
-    def set_settings(self, tone_on: bool=True, led_on: bool=True, on_air: bool=False):
-        self.key_handler.set_settings(tone_on=tone_on, led_on=led_on, on_air=on_air)
+    def set_settings(self, tone_on: bool=True, led_on: bool=True, on_air: bool=False, tone_freq: int=500):
+        self.key_handler.set_settings(tone_on=tone_on, led_on=led_on, on_air=on_air, tone_freq=tone_freq)
         
+    def get_settings(self) -> dict:
+        return self.key_handler.get_settings()
+
 

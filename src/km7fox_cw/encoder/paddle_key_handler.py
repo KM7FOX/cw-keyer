@@ -86,8 +86,11 @@ class PaddleKeyHandler:
         self.ring.close()
         Keyer.close()
             
-    def set_settings(self, tone_on: bool=True, led_on: bool=True, on_air: bool=False):
-        Keyer.set_settings(tone_on=tone_on, led_on=led_on, on_air=on_air)   
+    def set_settings(self, tone_on: bool=True, led_on: bool=True, on_air: bool=False, tone_freq: int=500):
+        Keyer.set_settings(tone_on=tone_on, led_on=led_on, on_air=on_air, tone_freq=tone_freq)   
+        
+    def get_settings(self) -> dict:
+        return Keyer.get_settings()
         
             
         

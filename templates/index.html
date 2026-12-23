@@ -123,7 +123,7 @@
 
 <section>
     <h2>Sent CW</h2>
-    <div class="small"><span id="wpm">?</span> WPM</div>
+    <div class="small">Effective speed: <span id="wpm">?</span> WPM</div>
     <br />
     <div id="decoded"></div>
     <br />
@@ -195,6 +195,10 @@
         Tone
     </label>
     <label>
+        Frequency
+        <input id="tone_freq" type="number" min="400" max="700" value="500" disabled>
+    </label>
+    <label>
         <input type="checkbox" id="led" checked disabled>
         LED
     </label>
@@ -250,6 +254,7 @@ function enableControls(enabled) {
         "message",
         "sendButton",
         "tone",
+        "tone_freq",
         "led",
         "onAir",
         "settingsButton",
@@ -294,6 +299,9 @@ async function initialize(mode) {
 
         // Retrieve the current speed after mode initialization.
         await getSpeed();
+
+        // retrieve settings
+        await getSettings();
 
         // Start the decoder stream once, after successful initialization.
         startStream();
@@ -369,6 +377,7 @@ async function setSpeed() {
     try {
         const data = await api("/set_speed?cpm=" + cpmSpeed + "&wpm=" + wpmSpeed);
         ctrlStatus.textContent = data.message;
+        await updateEstSpeed();
     } catch (error) {
         console.log(error.message);
         ctrlStatus.textContent = error.message;
@@ -466,7 +475,8 @@ async function updateSettings() {
     const settings = {
         tone_on: $("tone").checked,
         led_on: $("led").checked,
-        on_air: $("onAir").checked
+        on_air: $("onAir").checked,
+        tone_freq: $("tone_freq").value
     };
 
     try {
@@ -483,6 +493,16 @@ async function updateSettings() {
     } catch (error) {
         $("settingsStatus").textContent = error.message;
     }
+}
+
+async function getSettings() {
+    const data = await api("/get_settings");
+    console.log(data.settings);
+
+    $("tone").checked = data.settings.tone_on;
+    $("led").checked = data.settings.led_on;
+    $("onAir").checked = data.settings.on_air;
+    $("tone_freq").value = data.settings.tone_freq
 }
 
 

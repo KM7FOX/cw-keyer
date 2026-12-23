@@ -8,7 +8,7 @@ class Keyer:
     tone_on = True
     led_on = True
     on_air = False
-    tone = 438
+    tone = 500
     
     buzzer = None
     led = None
@@ -53,11 +53,20 @@ class Keyer:
         sleep(timing)
         
     @classmethod
-    def set_settings(cls, tone_on: bool=True, led_on: bool=True, 
-                     on_air: bool=False, tone: int=550) -> None:
+    def set_settings(cls, tone_on: bool=True, led_on: bool=True, on_air: bool=False, 
+                     tone_freq: int=500) -> None:
         cls.tone_on = tone_on
         cls.led_on = led_on
         cls.on_air = on_air
-        cls.tone = tone
+        cls.tone = tone_freq
+        
+    @classmethod
+    def get_settings(cls) -> dict:
+        return {
+            'tone_on': cls.tone_on,
+            'led_on': cls.led_on,
+            'on_air': cls.on_air,
+            'tone_freq': cls.tone
+        }
         
          

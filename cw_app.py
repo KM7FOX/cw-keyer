@@ -47,17 +47,23 @@ def get_mode():
 @app.route('/set_settings', methods=['POST'])
 def set_settings():
     data = request.get_json()
+    tone_on=data.get('tone_on', True)
+    led_on=data.get('led_on', True)
+    on_air=data.get('on_air', False)
+    tone_freq=int(data.get('tone_freq', '500'))
+    
     sk.set_settings(
-        tone_on=data.get('tone_on', True),
-        led_on=data.get('led_on', True),
-        on_air=data.get('on_air', False)
-    )
-    cwt.set_settings(
-        tone_on=data.get('tone_on', True),
-        led_on=data.get('led_on', True),
-        on_air=data.get('on_air', False)
+        tone_on=tone_on,
+        led_on=led_on,
+        on_air=on_air,
+        tone_freq=tone_freq
     )
     return {"status": "success", "message": "Settings updated"}, 200
+
+@app.route('/get_settings')
+def get_settings():
+    settings = sk.get_settings()
+    return {"status": "success", "settings": settings}, 200 
 
 @app.route('/set_speed')
 def set_speed():
