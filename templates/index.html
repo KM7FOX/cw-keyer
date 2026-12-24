@@ -418,6 +418,9 @@ function startStream() {
         const decoded = $("decoded");
 
         decoded.textContent += event.data;
+        if (event.data === "<EOM>") {
+            decoded.textContent += "\n\n";
+        }
         decoded.scrollTop = decoded.scrollHeight;
     };
 
